@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Storyboard Generator</title>
+<style>
+:root {
+  --navy: #1E2761;
+  --dark-navy: #151D47;
+  --ice-blue: #CADCFC;
+  --white: #FFFFFF;
+  --light-gray: #F0F2F5;
+  --med-gray: #8892A0;
+  --accent: #3B82F6;
+  --warm-accent: #F59E0B;
+  --text: #1E293B;
+  --subtext: #64748B;
+  --dark-text: #E2E8F0;
+  --context: #6366F1;
+  --energy: #F59E0B;
+  --emotion: #EC4899;
+  --transition: #8B5CF6;
+  --info: #10B981;
+  --reaction: #0891B2;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--light-gray);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+/* ── Upload Screen ── */
+.upload-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem;
+}
+
+.upload-screen h1 {
+  font-family: Georgia, serif;
+  font-size: 2.5rem;
+  color: var(--navy);
+  margin-bottom: 0.5rem;
+}
+
+.upload-screen p {
+  color: var(--subtext);
+  margin-bottom: 2rem;
+  font-size: 1.1rem;
+}
+
+.drop-zone {
+  width: 100%;
+  max-width: 600px;
+  border: 2.5px dashed var(--accent);
+  border-radius: 16px;
+  padding: 3rem 2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: var(--white);
+}
+
+.drop-zone:hover,
+.drop-zone.dragover {
+  background: #EBF2FF;
+  border-color: var(--navy);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(30, 39, 97, 0.1);
+}
+
+.drop-zone .icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  display: block;
+}
+
+.drop-zone .label {
+  font-size: 1.1rem;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.drop-zone .sublabel {
+  font-size: 0.9rem;
+  color: var(--subtext);
+  margin-top: 0.5rem;
+}
+
+.demo-btn {
+  margin-top: 1.5rem;
+  padding: 0.7rem 1.8rem;
+  background: var(--navy);
+  color: var(--white);
+  border: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.demo-btn:hover { background: var(--dark-navy); }
+
+#file-input { display: none; }
+
+/* ── Storyboard Viewer ── */
+.viewer { display: none; max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
+.viewer.active { display: block; }
+
+/* Top bar */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.top-bar h2 {
+  font-family: Georgia, serif;
+  font-size: 1.1rem;
+  color: var(--navy);
+}
+
+.top-bar-actions { display: flex; gap: 0.5rem; }
+
+.btn {
+  padding: 0.5rem 1rem;
+  border: 1px solid #D1D5DB;
+  border-radius: 8px;
+  background: var(--white);
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--text);
+  transition: all 0.15s;
+}
+
+.btn:hover { background: var(--light-gray); }
+.btn.primary { background: var(--accent); color: var(--white); border-color: var(--accent); }
+.btn.primary:hover { background: #2563EB; }
+
+/* ── Title Slide ── */
+.slide {
+  background: var(--white);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+
+.title-slide {
+  background: var(--dark-navy);
+  padding: 3rem 2.5rem 2.5rem;
+  position: relative;
+}
+
+.title-slide::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: var(--accent);
+}
+
+.title-slide .storyboard-label {
+  font-size: 0.85rem;
+  color: var(--accent);
+  letter-spacing: 4px;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 0.75rem;
+}
+
+.title-slide h1 {
+  font-family: Georgia, serif;
+  font-size: 2rem;
+  color: var(--white);
+  margin-bottom: 1.2rem;
+  line-height: 1.3;
+}
+
+.title-slide .divider {
+  width: 80px;
+  height: 3px;
+  background: var(--accent);
+  margin-bottom: 1.2rem;
+}
+
+.title-slide .meta {
+  color: var(--med-gray);
+  font-size: 0.95rem;
+}
+
+.title-slide .meta span + span::before {
+  content: '  ·  ';
+}
+
+/* ── Overview Slide ── */
+.overview-slide { padding: 2rem 2.5rem; }
+
+.overview-slide h2 {
+  font-family: Georgia, serif;
+  font-size: 1.4rem;
+  margin-bottom: 1rem;
+}
+
+.narrative-box {
+  background: var(--white);
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  padding: 1.2rem 1.5rem;
+  font-size: 0.95rem;
+  color: var(--text);
+  margin-bottom: 1.5rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+.section-title {
+  font-family: Georgia, serif;
+  font-size: 1.1rem;
+  margin-bottom: 0.8rem;
+  font-weight: 700;
+}
+
+/* Timeline */
+.timeline-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 1rem;
+}
+
+.timeline-cell {
+  flex: 1 1 60px;
+  min-width: 50px;
+  height: 42px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--white);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.timeline-cell:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--subtext);
+}
+
+.legend-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+/* ── Scene Card ── */
+.scene-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 768px) {
+  .scene-card { grid-template-columns: 1fr; }
+}
+
+.scene-header {
+  grid-column: 1 / -1;
+  background: var(--navy);
+  padding: 0.6rem 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.scene-badge {
+  background: var(--accent);
+  color: var(--white);
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  min-width: 36px;
+  text-align: center;
+}
+
+.scene-timecode {
+  color: var(--ice-blue);
+  font-size: 0.9rem;
+}
+
+.scene-counter {
+  margin-left: auto;
+  color: var(--med-gray);
+  font-size: 0.8rem;
+}
+
+.scene-image {
+  aspect-ratio: 16/9;
+  background: #E8ECF1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--med-gray);
+  font-size: 0.9rem;
+  overflow: hidden;
+}
+
+.scene-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scene-info { padding: 1rem 1.2rem; }
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.8rem;
+}
+
+.tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: 4px;
+}
+
+.tag.shot { background: rgba(99,102,241,0.12); color: var(--context); }
+.tag.camera { background: rgba(8,145,178,0.12); color: var(--reaction); }
+.tag.purpose { background: rgba(217,119,6,0.12); color: #D97706; }
+
+.info-label {
+  font-size: 0.75rem;
+  color: var(--subtext);
+  font-weight: 700;
+  margin-bottom: 0.2rem;
+  margin-top: 0.7rem;
+}
+
+.info-label:first-of-type { margin-top: 0; }
+
+.info-text {
+  font-size: 0.88rem;
+  color: var(--text);
+}
+
+.shooting-note {
+  grid-column: 1 / -1;
+  background: #FFF7ED;
+  border-left: 4px solid var(--warm-accent);
+  padding: 0.7rem 1rem;
+  font-size: 0.85rem;
+  color: #92400E;
+}
+
+.subject-type {
+  grid-column: 1 / -1;
+  padding: 0.4rem 1.2rem;
+  font-size: 0.8rem;
+  color: var(--med-gray);
+  background: var(--light-gray);
+}
+
+/* ── Checklist Slide ── */
+.checklist-slide { padding: 2rem 2.5rem; }
+
+.checklist-slide h2 {
+  font-family: Georgia, serif;
+  font-size: 1.4rem;
+  margin-bottom: 1.2rem;
+}
+
+.checklist-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem 2rem;
+}
+
+@media (max-width: 600px) {
+  .checklist-grid { grid-template-columns: 1fr; }
+}
+
+.checklist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  font-size: 0.9rem;
+}
+
+.checklist-item input[type="checkbox"] {
+  margin-top: 3px;
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* ── Equipment Slide ── */
+.equipment-slide { padding: 2rem 2.5rem; }
+
+.equipment-slide h2 {
+  font-family: Georgia, serif;
+  font-size: 1.4rem;
+  margin-bottom: 1.2rem;
+}
+
+.equipment-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 600px) {
+  .equipment-grid { grid-template-columns: 1fr; }
+}
+
+.equipment-card {
+  background: var(--white);
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+.equipment-card .eq-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 0.3rem;
+  text-transform: capitalize;
+}
+
+.equipment-card .eq-value {
+  font-size: 0.88rem;
+  color: var(--text);
+}
+
+/* Print styles */
+@media print {
+  body { background: white; }
+  .top-bar { display: none; }
+  .slide { break-inside: avoid; box-shadow: none; border: 1px solid #ddd; }
+  .scene-card { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<!-- Upload Screen -->
+<div class="upload-screen" id="upload-screen">
+  <h1>Storyboard Generator</h1>
+  <p>JSON 스토리보드 파일을 업로드하면 시각화합니다</p>
+
+  <div class="drop-zone" id="drop-zone">
+    <span class="icon">&#128463;</span>
+    <div class="label">JSON 파일을 드래그하거나 클릭하여 업로드</div>
+    <div class="sublabel">storyboard.json 형식 지원</div>
+  </div>
+  <input type="file" id="file-input" accept=".json">
+
+  <button class="demo-btn" id="demo-btn">데모 데이터로 보기</button>
+</div>
+
+<!-- Storyboard Viewer -->
+<div class="viewer" id="viewer">
+  <div class="top-bar">
+    <h2 id="viewer-title">STORYBOARD</h2>
+    <div class="top-bar-actions">
+      <button class="btn" id="print-btn">인쇄 / PDF</button>
+      <button class="btn" id="export-json-btn">JSON 내보내기</button>
+      <button class="btn primary" id="new-btn">새 파일 열기</button>
+    </div>
+  </div>
+  <div id="slides-container"></div>
+</div>
+
+<script>
+// ── Demo Data ──
+const DEMO_DATA = {
+  concept: "H-온드림 스타트업 그라운드 15기 데모데이 스케치 영상",
+  target_duration: "03:00",
+  narrative_structure: "도입(타이틀+행사장) → 등록/접수 → 개회 → 발표 하이라이트 → 관객 반응 → 심사/Q&A → 시상식 → 수상 소감 인터뷰 → 단체사진+마무리",
+  storyboard: [
+    { scene_number: 1, start: "00:00", end: "00:03", duration_sec: 3, shot_type: "Title Card", camera_movement: "Static", subject_type: "title_card", editorial_purpose: "establish_context", description: "H-온드림 스타트업 그라운드 15기 데모데이 타이틀 카드. 현대차 정몽구 재단 로고 포함.", audio: "BGM 인트로 (밝은 일렉트로닉)", transition_to_next: "cut", shooting_note: "사전 제작 그래픽. 브랜드 가이드라인 준수." },
+    { scene_number: 2, start: "00:03", end: "00:05", duration_sec: 2, shot_type: "Wide Shot", camera_movement: "Dolly In", subject_type: "venue_exterior", editorial_purpose: "establish_context", description: "행사장 건물 외관. 데모데이 배너가 보이는 입구.", audio: "BGM 지속", transition_to_next: "cut", shooting_note: "삼각대+슬라이더. 오전 일찍 촬영 권장." },
+    { scene_number: 3, start: "00:05", end: "00:07", duration_sec: 2, shot_type: "Close-up", camera_movement: "Static", subject_type: "signage_branding", editorial_purpose: "establish_context", description: "행사 안내 사이니지 클로즈업. 텍스트 선명하게.", audio: "BGM 지속", transition_to_next: "cut", shooting_note: "50mm 이상 렌즈." },
+    { scene_number: 4, start: "00:07", end: "00:09", duration_sec: 2, shot_type: "Wide Shot", camera_movement: "Pan (Right)", subject_type: "venue_interior", editorial_purpose: "establish_context", description: "행사장 내부 전경. 무대, 좌석, 조명 패닝.", audio: "BGM + 현장음", transition_to_next: "cut", shooting_note: "관객 입장 전 촬영." },
+    { scene_number: 5, start: "00:09", end: "00:11", duration_sec: 2, shot_type: "Medium Shot", camera_movement: "Static", subject_type: "networking", editorial_purpose: "build_energy", description: "참가자들이 접수 데스크에서 등록하는 장면.", audio: "BGM + 현장 웅성거림", transition_to_next: "cut", shooting_note: "자연스러운 모습." },
+    { scene_number: 6, start: "00:11", end: "00:13", duration_sec: 2, shot_type: "Close-up", camera_movement: "Static", subject_type: "B-roll", editorial_purpose: "build_energy", description: "명찰, 프로그램 책자, 굿즈 클로즈업.", audio: "BGM 지속", transition_to_next: "cut", shooting_note: "브랜드 로고 노출." },
+  ],
+  shooting_checklist: [
+    "행사장 외관 (배너 포함)",
+    "행사장 내부 전경",
+    "접수/등록 데스크",
+    "소품 클로즈업 (명찰, 굿즈)",
+    "개회사 전체 녹화",
+    "각 발표팀 피칭 (팀당 3컷)",
+    "관객 리액션 (최소 10컷)",
+    "시상식 장면",
+    "수상자 인터뷰 2~3명",
+    "단체 사진"
+  ],
+  equipment_suggestion: {
+    cameras: "2캠 (메인: 삼각대 고정 / 서브: 짐벌)",
+    lenses: "24-70mm + 70-200mm",
+    audio: "핀마이크 2세트 + 샷건 마이크",
+    lighting: "LED 패널 1~2개",
+    extras: "슬라이더, 여분 배터리/SD"
+  }
+};
+
+// ── Color Logic ──
+function purposeColor(purpose) {
+  if (!purpose) return 'var(--accent)';
+  if (purpose.includes('establish') || purpose.includes('context')) return 'var(--context)';
+  if (purpose.includes('energy') || purpose.includes('build')) return 'var(--energy)';
+  if (purpose.includes('emotion') || purpose.includes('beat')) return 'var(--emotion)';
+  if (purpose.includes('transition') || purpose.includes('closing')) return 'var(--transition)';
+  if (purpose.includes('information') || purpose.includes('deliver')) return 'var(--info)';
+  if (purpose.includes('reaction')) return 'var(--reaction)';
+  if (purpose.includes('speaker') || purpose.includes('introduce')) return 'var(--accent)';
+  return 'var(--accent)';
+}
+
+function escHtml(str) {
+  const d = document.createElement('div');
+  d.textContent = str || '-';
+  return d.innerHTML;
+}
+
+// ── Normalize ──
+// Support both raw storyboard JSON and pptx_data.json formats
+function normalize(data) {
+  // If already in pptx_data format (has .slides array with .timecode)
+  if (data.slides && data.slides[0] && data.slides[0].timecode) {
+    return data;
+  }
+  // Raw storyboard JSON → convert
+  const scenes = data.storyboard || [];
+  return {
+    title: data.concept || 'Storyboard',
+    target_duration: data.target_duration || '-',
+    narrative: data.narrative_structure || '',
+    slides: scenes.map(s => ({
+      scene_number: s.scene_number,
+      timecode: `${s.start || '?'} → ${s.end || '?'}`,
+      duration: `${s.duration_sec || 0}s`,
+      shot_type: s.shot_type || '-',
+      camera_movement: s.camera_movement || '-',
+      subject_type: s.subject_type || '-',
+      editorial_purpose: s.editorial_purpose || '-',
+      description: s.description || '',
+      audio: s.audio || '-',
+      transition: s.transition_to_next || '-',
+      shooting_note: s.shooting_note || null,
+      image_path: s.image_path || null,
+    })),
+    checklist: data.shooting_checklist || [],
+    equipment: data.equipment_suggestion || {},
+  };
+}
+
+// ── Renderers ──
+function renderTitle(d) {
+  return `
+    <div class="slide title-slide">
+      <div class="storyboard-label">STORYBOARD</div>
+      <h1>${escHtml(d.title)}</h1>
+      <div class="divider"></div>
+      <div class="meta">
+        <span>목표 길이: ${escHtml(d.target_duration)}</span>
+        <span>총 ${d.slides.length}개 씬</span>
+      </div>
+    </div>`;
+}
+
+function renderOverview(d) {
+  const cells = d.slides.map(s =>
+    `<div class="timeline-cell" style="background:${purposeColor(s.editorial_purpose)}" title="Scene ${s.scene_number}: ${s.editorial_purpose}" onclick="scrollToScene(${s.scene_number})">${s.scene_number}</div>`
+  ).join('');
+
+  return `
+    <div class="slide overview-slide">
+      <h2>내러티브 구조</h2>
+      <div class="narrative-box">${escHtml(d.narrative)}</div>
+      <div class="section-title">씬 타임라인</div>
+      <div class="timeline-grid">${cells}</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--context)"></div> 맥락 설정</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--energy)"></div> 에너지 상승</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--emotion)"></div> 감성 비트</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--info)"></div> 정보 전달</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--transition)"></div> 전환/마무리</div>
+      </div>
+    </div>`;
+}
+
+function renderScene(s, total) {
+  const num = String(s.scene_number).padStart(2, '0');
+  const noteHtml = (s.shooting_note && s.shooting_note !== '-')
+    ? `<div class="shooting-note">&#128247; ${escHtml(s.shooting_note)}</div>` : '';
+
+  return `
+    <div class="slide scene-card" id="scene-${s.scene_number}">
+      <div class="scene-header">
+        <div class="scene-badge">${num}</div>
+        <div class="scene-timecode">${escHtml(s.timecode)}  (${escHtml(s.duration)})</div>
+        <div class="scene-counter">${s.scene_number} / ${total}</div>
+      </div>
+      <div class="scene-image">
+        <span>Scene ${s.scene_number} — ${escHtml(s.shot_type)}</span>
+      </div>
+      <div class="scene-info">
+        <div class="tags">
+          <span class="tag shot">${escHtml(s.shot_type)}</span>
+          <span class="tag camera">${escHtml(s.camera_movement)}</span>
+          <span class="tag purpose">${escHtml(s.editorial_purpose)}</span>
+        </div>
+        <div class="info-label">장면 설명</div>
+        <div class="info-text">${escHtml(s.description)}</div>
+        <div class="info-label">오디오</div>
+        <div class="info-text">${escHtml(s.audio)}</div>
+        <div class="info-label">전환</div>
+        <div class="info-text">${escHtml(s.transition)}</div>
+      </div>
+      ${noteHtml}
+      <div class="subject-type">${escHtml(s.subject_type)}</div>
+    </div>`;
+}
+
+function renderChecklist(items) {
+  if (!items || items.length === 0) return '';
+  const checks = items.map(item =>
+    `<label class="checklist-item"><input type="checkbox"><span>${escHtml(item)}</span></label>`
+  ).join('');
+
+  return `
+    <div class="slide checklist-slide">
+      <h2>촬영 체크리스트</h2>
+      <div class="checklist-grid">${checks}</div>
+    </div>`;
+}
+
+function renderEquipment(eq) {
+  if (!eq || Object.keys(eq).length === 0) return '';
+  const cards = Object.entries(eq).map(([k, v]) => {
+    const label = k.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    return `<div class="equipment-card"><div class="eq-label">${escHtml(label)}</div><div class="eq-value">${escHtml(String(v))}</div></div>`;
+  }).join('');
+
+  return `
+    <div class="slide equipment-slide">
+      <h2>장비 제안</h2>
+      <div class="equipment-grid">${cards}</div>
+    </div>`;
+}
+
+// ── Main Render ──
+let currentData = null;
+
+function render(raw) {
+  const d = normalize(raw);
+  currentData = { raw, normalized: d };
+  const container = document.getElementById('slides-container');
+
+  let html = renderTitle(d);
+  html += renderOverview(d);
+  d.slides.forEach(s => { html += renderScene(s, d.slides.length); });
+  html += renderChecklist(d.checklist);
+  html += renderEquipment(d.equipment);
+
+  container.innerHTML = html;
+  document.getElementById('viewer-title').textContent = d.title;
+  document.getElementById('upload-screen').style.display = 'none';
+  document.getElementById('viewer').classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function scrollToScene(num) {
+  const el = document.getElementById(`scene-${num}`);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ── File Handling ──
+function handleFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      render(data);
+    } catch (err) {
+      alert('JSON 파싱 오류: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+// Drop zone
+const dropZone = document.getElementById('drop-zone');
+const fileInput = document.getElementById('file-input');
+
+dropZone.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', e => handleFile(e.target.files[0]));
+
+dropZone.addEventListener('dragover', e => {
+  e.preventDefault();
+  dropZone.classList.add('dragover');
+});
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('dragover');
+  handleFile(e.dataTransfer.files[0]);
+});
+
+// Demo
+document.getElementById('demo-btn').addEventListener('click', () => render(DEMO_DATA));
+
+// Top bar actions
+document.getElementById('print-btn').addEventListener('click', () => window.print());
+document.getElementById('export-json-btn').addEventListener('click', () => {
+  if (!currentData) return;
+  const blob = new Blob([JSON.stringify(currentData.normalized, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'storyboard_data.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+document.getElementById('new-btn').addEventListener('click', () => {
+  document.getElementById('viewer').classList.remove('active');
+  document.getElementById('upload-screen').style.display = '';
+  fileInput.value = '';
+});
+</script>
+</body>
+</html>
